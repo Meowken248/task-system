@@ -1069,13 +1069,19 @@ if (dappSyncChannel) {
               );
 
               const currentPath = window.location.pathname;
+              const routerBase = (getEnvVar("VITE_ROUTER_BASENAME") || "").trim().replace(/\/+$/, "");
+              const cleanBase = routerBase && routerBase !== "/" ? (routerBase.startsWith("/") ? routerBase : `/${routerBase}`) : "";
+              const appRoot = cleanBase ? `${cleanBase}/` : "/";
+              const wsPrefix = cleanBase ? `${cleanBase}/${ws}` : `/${ws}`;
               if (
                 currentPath.includes(`/${ws}/`) ||
                 currentPath === `/${ws}` ||
-                currentPath.startsWith(`/${ws}`)
+                currentPath.startsWith(`/${ws}/`) ||
+                currentPath === wsPrefix ||
+                currentPath.startsWith(`${wsPrefix}/`)
               ) {
                 setTimeout(() => {
-                  window.location.href = "/";
+                  window.location.href = appRoot;
                 }, 300);
               }
             }

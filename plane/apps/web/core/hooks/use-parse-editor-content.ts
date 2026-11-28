@@ -8,7 +8,7 @@ import { useCallback } from "react";
 // plane types
 import type { TSearchEntities } from "@plane/types";
 // helpers
-import { getBase64Image, getEditorAssetSrc } from "@plane/utils";
+import { getBase64Image, getEditorAssetSrc, resolveBrowserAppUrl } from "@plane/utils";
 import { resolveAssetSource } from "@plane/services";
 import type { TCustomComponentsMetaData } from "@plane/utils";
 // hooks
@@ -184,7 +184,7 @@ export const useParseEditorContent = (args: TArgs) => {
         if (entityType === "user_mention") {
           const userDetails = getUserDetails(id);
           if (!userDetails) return "";
-          return `[${userDetails.display_name}](${originUrl}/${workspaceSlug}/profile/${id})`;
+          return `[${userDetails.display_name}](${resolveBrowserAppUrl(`/${workspaceSlug}/profile/${id}`, originUrl || "")})`;
         } else {
           const mentionDetails = parseAdditionalEditorContent({
             id,
@@ -194,7 +194,7 @@ export const useParseEditorContent = (args: TArgs) => {
             return "";
           } else {
             const { redirectionPath, textContent } = mentionDetails;
-            return `[${textContent}](${originUrl}/${redirectionPath})`;
+            return `[${textContent}](${resolveBrowserAppUrl(redirectionPath, originUrl || "")})`;
           }
         }
       });
@@ -254,7 +254,7 @@ export const useParseEditorContent = (args: TArgs) => {
           const userDetails = getUserDetails(id);
           const originUrl = typeof window !== "undefined" && (window.location.origin ?? "");
           const path = `${workspaceSlug}/profile/${id}`;
-          const url = `${originUrl}/${path}`;
+          const url = resolveBrowserAppUrl(path, originUrl || "");
           if (userDetails) {
             userMentions.push({
               id,

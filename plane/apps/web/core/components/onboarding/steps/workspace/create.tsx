@@ -15,7 +15,7 @@ import { Button } from "@plane/propel/button";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { IUser, IWorkspace } from "@plane/types";
 import { Spinner } from "@plane/ui";
-import { cn, validateWorkspaceName, validateSlug } from "@plane/utils";
+import { cn, resolveBrowserAppPath, validateWorkspaceName, validateSlug } from "@plane/utils";
 // hooks
 import { useInstance } from "@/hooks/store/use-instance";
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -211,7 +211,7 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
                 )}
               >
                 <span className={cn("rounded-md pr-0 whitespace-nowrap text-secondary")}>
-                  {window && window.location.host}/
+                  {typeof window !== "undefined" ? `${window.location.host}${resolveBrowserAppPath("/")}` : "/"}
                 </span>
                 <input
                   id="slug"

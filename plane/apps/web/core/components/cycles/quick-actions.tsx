@@ -14,7 +14,7 @@ import { IconButton } from "@plane/propel/icon-button";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { TContextMenuItem } from "@plane/ui";
 import { ContextMenu, CustomMenu } from "@plane/ui";
-import { copyUrlToClipboard, cn } from "@plane/utils";
+import { copyUrlToClipboard, cn, resolveBrowserAppPath } from "@plane/utils";
 // hooks
 import { useCycleMenuItems } from "@/components/common/quick-actions-helper";
 import { useCycle } from "@/hooks/store/use-cycle";
@@ -64,7 +64,7 @@ export const CycleQuickActions = observer(function CycleQuickActions(props: Prop
         message: t("common.link_copied_to_clipboard"),
       });
     });
-  const handleOpenInNewTab = () => window.open(`/${cycleLink}`, "_blank");
+  const handleOpenInNewTab = () => window.open(resolveBrowserAppPath(`/${cycleLink}`), "_blank");
 
   const handleRestoreCycle = async () =>
     await restoreCycle(workspaceSlug, projectId, cycleId)

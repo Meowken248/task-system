@@ -9,7 +9,7 @@ import { useMemo } from "react";
 import { IS_FAVORITE_MENU_OPEN } from "@plane/constants";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import { EPageAccess } from "@plane/types";
-import { copyUrlToClipboard } from "@plane/utils";
+import { copyUrlToClipboard, resolveBrowserAppPath } from "@plane/utils";
 // hooks
 import { useCollaborativePageActions } from "@/hooks/use-collaborative-page-actions";
 // store types
@@ -85,7 +85,7 @@ export const usePageOperations = (
         }
       },
       move: async () => {},
-      openInNewTab: () => window.open(pageLink, "_blank"),
+      openInNewTab: () => window.open(resolveBrowserAppPath(pageLink), "_blank"),
       toggleAccess: async () => {
         const changedPageType = access === EPageAccess.PUBLIC ? "private" : "public";
         try {

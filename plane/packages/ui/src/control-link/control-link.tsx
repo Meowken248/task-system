@@ -5,6 +5,7 @@
  */
 
 import * as React from "react";
+import { resolveBrowserAppPath } from "@plane/utils";
 
 export type TControlLink = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
@@ -44,7 +45,7 @@ export const ControlLink = React.forwardRef(function ControlLink(
 
   return (
     <a
-      href={href}
+      href={resolveBrowserAppPath(href)}
       target={target}
       onClick={handleOnClick}
       {...rest}

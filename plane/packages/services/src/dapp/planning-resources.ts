@@ -192,6 +192,50 @@ function issueValues(issue: RecordData, field: string): any[] {
       return [issue[field]];
   }
 }
+const MS_PER_DAY = 86_400_000;
+
+function todayUtcDay(now = Date.now()): number {
+  const iso = new Date(now).toISOString().slice(0, 10);
+  return day(iso)!;
+}
+
+function parseDateQualifierPredicate(rawToken: string): ((issueDay: number | null) => boolean) | null {
+  const parts = rawToken.trim().split(";");
+  if (parts.length < 2 || parts.length > 3) return null;
+  const [rawValue, operator, source] = parts;
+
+  if (!source && (operator === "after" || operator === "before")) {
+    const bound = day(rawValue);
+    if (bound === null) return null;
+    return operator === "after"
+      ? (issueDay) => issueDay !== null && issueDay >= bound
+      : (issueDay) => issueDay !== null && issueDay <= bound;
+  }
+
+  if (source === "custom" && operator === "custom") {
+    const today = todayUtcDay();
+    if (rawValue === "today") return (issueDay) => issueDay === today;
+    if (rawValue === "yesterday") return (issueDay) => issueDay === today - MS_PER_DAY;
+    if (rawValue === "last_7_days") return (issueDay) => issueDay !== null && issueDay >= today - 7 * MS_PER_DAY;
+    if (rawValue === "last_30_days") return (issueDay) => issueDay !== null && issueDay >= today - 30 * MS_PER_DAY;
+    return null;
+  }
+
+  if (source === "fromnow" && (operator === "after" || operator === "before")) {
+    const match = rawValue.match(/^(\d+)_(days|weeks|months)$/);
+    if (!match) return null;
+    const amount = Number(match[1]);
+    const unitDays = match[2] === "days" ? 1 : match[2] === "weeks" ? 7 : 30;
+    const offsetMs = amount * unitDays * MS_PER_DAY;
+    const today = todayUtcDay();
+    return operator === "after"
+      ? (issueDay) => issueDay !== null && issueDay >= today + offsetMs
+      : (issueDay) => issueDay !== null && issueDay <= today - offsetMs;
+  }
+
+  return null;
+}
+
 function condition(property: string, operator: string, raw: any): (issue: RecordData) => boolean {
   const field = Object.hasOwn(fieldAliases, property) ? fieldAliases[property] : undefined;
   if (!field || !["exact", "in", "range"].includes(operator))
@@ -209,6 +253,39 @@ function condition(property: string, operator: string, raw: any): (issue: Record
   }
   if (!values.length || values.some((value) => typeof value === "object" && value !== null))
     throw invalid("Giá trị bộ lọc không hợp lệ.");
+  if (dateFields.has(field) && values.some((value) => typeof value === "string" && value.includes(";"))) {
+    const exactDays = new Set<number | null>();
+    const qualifiedPredicates: Array<(issueDay: number | null) => boolean> = [];
+    for (const entry of values) {
+      if (entry === null || entry === undefined || entry === "" || String(entry).toLowerCase() === "null") {
+        exactDays.add(null);
+        continue;
+      }
+      const text = String(entry).trim();
+      if (text.includes(";")) {
+        const pred = parseDateQualifierPredicate(text);
+        if (!pred) throw invalid("Ngày trong bộ lọc không hợp lệ.");
+        qualifiedPredicates.push(pred);
+      } else {
+        const parsed = day(text);
+        if (parsed === null) throw invalid("Ngày trong bộ lọc không hợp lệ.");
+        exactDays.add(parsed);
+      }
+    }
+    return (issue) => {
+      const rawIssueVal = issue[field];
+      const issueDay = rawIssueVal == null || rawIssueVal === "" ? null : day(rawIssueVal);
+      if (rawIssueVal != null && rawIssueVal !== "" && issueDay === null) return false;
+      const matchesQualified =
+        qualifiedPredicates.length > 0 && qualifiedPredicates.every((predicate) => predicate(issueDay));
+      const matchesExact = exactDays.size > 0 && exactDays.has(issueDay);
+      return qualifiedPredicates.length > 0 && exactDays.size > 0
+        ? matchesQualified || matchesExact
+        : qualifiedPredicates.length > 0
+          ? matchesQualified
+          : matchesExact;
+    };
+  }
   const normalize = (value: any) => {
     if (value === null || value === undefined || value === "" || String(value).toLowerCase() === "null") return null;
     if (dateFields.has(field)) {

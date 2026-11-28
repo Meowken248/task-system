@@ -13,7 +13,7 @@ import { Tooltip } from "@plane/propel/tooltip";
 import type { TIssue, TIssueServiceType } from "@plane/types";
 import { EIssueServiceType } from "@plane/types";
 import { ControlLink, CustomMenu } from "@plane/ui";
-import { generateWorkItemLink } from "@plane/utils";
+import { generateWorkItemLink, resolveBrowserAppPath } from "@plane/utils";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
@@ -86,7 +86,7 @@ export const RelationIssueListItem = observer(function RelationIssueListItem(pro
   const handleIssuePeekOverview = (issue: TIssue) => {
     if (issue.is_epic) {
       // open epics in new tab
-      window.open(workItemLink, "_blank");
+      window.open(resolveBrowserAppPath(workItemLink), "_blank");
       return;
     }
     handleRedirection(workspaceSlug, issue, isMobile);

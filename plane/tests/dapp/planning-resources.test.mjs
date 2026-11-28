@@ -347,3 +347,28 @@ test("Page visibility guards also apply to generic PATCH and cannot be bypassed 
   assert.equal((await call("patch", "/pages/page1/", { access: 0 })).status, 200);
   assert.equal(localDB.pages[0].access, 0);
 });
+
+test("Calendar target_date after/before query filters and groups issues without 400 error", async () => {
+  localDB.issues[0].target_date = "2026-11-11";
+  localDB.issues[1].target_date = "2026-12-25";
+  const res = await call(
+    "get",
+    "/issues/?cursor=4:0:0&per_page=4&group_by=target_date&target_date=2026-10-25;after,2026-12-06;before"
+  );
+  assert.equal(res.status, 200);
+  assert.equal(res.data.total_count, 1);
+  assert.deepEqual(
+    res.data.results["2026-11-11"].results.map((issue) => issue.id),
+    ["i1"]
+  );
+  // Empty month window still returns 200 with total_count: 0 so Calendar exits skeleton loader
+  const emptyRes = await call(
+    "get",
+    "/issues/?cursor=4:0:0&per_page=4&group_by=target_date&target_date=2026-05-01;after,2026-05-31;before"
+  );
+  assert.equal(emptyRes.status, 200);
+  assert.equal(emptyRes.data.total_count, 0);
+  assert.deepEqual(emptyRes.data.results, {});
+  // Malformed semicolon date token still rejects with 400
+  assert.equal((await call("get", "/issues/?target_date=2026-02-30;after")).status, 400);
+});

@@ -14,7 +14,7 @@ import { LinkIcon, TrashIcon, ChevronDownIcon } from "@plane/propel/icons";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { TContextMenuItem } from "@plane/ui";
 import { CustomSelect, CustomMenu } from "@plane/ui";
-import { cn, copyTextToClipboard } from "@plane/utils";
+import { cn, copyTextToClipboard, resolveBrowserAppUrl } from "@plane/utils";
 // components
 import { ConfirmWorkspaceMemberRemove } from "@/components/workspace/confirm-workspace-member-remove";
 import { ApproveInvitationWallet } from "./approve-invitation-wallet";
@@ -79,7 +79,7 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
 
   const handleCopyText = async () => {
     try {
-      const inviteLink = new URL(invitationDetails.invite_link, window.location.origin).href;
+      const inviteLink = resolveBrowserAppUrl(invitationDetails.invite_link);
       await copyTextToClipboard(inviteLink);
       setToast({
         type: TOAST_TYPE.SUCCESS,
