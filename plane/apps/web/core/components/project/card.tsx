@@ -20,7 +20,7 @@ import { Tooltip } from "@plane/propel/tooltip";
 import type { IProject } from "@plane/types";
 import type { TContextMenuItem } from "@plane/ui";
 import { Avatar, AvatarGroup, ContextMenu, FavoriteStar } from "@plane/ui";
-import { copyUrlToClipboard, cn, getFileURL, renderFormattedDate } from "@plane/utils";
+import { copyUrlToClipboard, cn, getFileURL, renderFormattedDate, resolveBrowserAppPath } from "@plane/utils";
 // components
 // hooks
 import { useMember } from "@/hooks/store/use-member";
@@ -120,7 +120,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
         message: "Project link copied to clipboard.",
       })
     );
-  const handleOpenInNewTab = () => window.open(`/${projectLink}`, "_blank");
+  const handleOpenInNewTab = () => window.open(resolveBrowserAppPath(`/${projectLink}`), "_blank");
 
   const MENU_ITEMS: TContextMenuItem[] = [
     {

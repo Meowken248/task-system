@@ -8,7 +8,7 @@ import { observer } from "mobx-react";
 // ui
 import { CustomMenu } from "@plane/ui";
 // helpers
-import { generateWorkItemLink } from "@plane/utils";
+import { generateWorkItemLink, resolveBrowserAppPath } from "@plane/utils";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
@@ -46,7 +46,7 @@ export const IssueParentSiblingItem = observer(function IssueParentSiblingItem(p
     <>
       <CustomMenu.MenuItem
         key={issueDetail.id}
-        onClick={() => window.open(workItemLink, "_blank", "noopener,noreferrer")}
+        onClick={() => window.open(resolveBrowserAppPath(workItemLink), "_blank", "noopener,noreferrer")}
       >
         <div className="flex items-center gap-2 py-0.5">
           {issueDetail.project_id && projectDetails?.identifier && (

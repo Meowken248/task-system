@@ -15,7 +15,7 @@ import type { IProjectView } from "@plane/types";
 // ui
 import type { TContextMenuItem } from "@plane/ui";
 import { ContextMenu, CustomMenu } from "@plane/ui";
-import { copyUrlToClipboard, cn } from "@plane/utils";
+import { copyUrlToClipboard, cn, resolveBrowserAppPath } from "@plane/utils";
 // helpers
 import { useViewMenuItems } from "@/components/common/quick-actions-helper";
 // hooks
@@ -59,7 +59,7 @@ export const ViewQuickActions = observer(function ViewQuickActions(props: Props)
         message: "View link copied to clipboard.",
       });
     });
-  const handleOpenInNewTab = () => window.open(`/${viewLink}`, "_blank");
+  const handleOpenInNewTab = () => window.open(resolveBrowserAppPath(`/${viewLink}`), "_blank");
 
   const menuResult = useViewMenuItems({
     isOwner,

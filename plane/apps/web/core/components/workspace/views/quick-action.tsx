@@ -11,7 +11,7 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { IWorkspaceView } from "@plane/types";
 import { CustomMenu } from "@plane/ui";
-import { copyUrlToClipboard, cn } from "@plane/utils";
+import { copyUrlToClipboard, cn, resolveBrowserAppPath } from "@plane/utils";
 // helpers
 import { useViewMenuItems } from "@/components/common/quick-actions-helper";
 // hooks
@@ -47,7 +47,7 @@ export const WorkspaceViewQuickActions = observer(function WorkspaceViewQuickAct
     });
   };
 
-  const handleOpenInNewTab = () => window.open(`/${viewLink}`, "_blank");
+  const handleOpenInNewTab = () => window.open(resolveBrowserAppPath(`/${viewLink}`), "_blank");
 
   const MENU_ITEMS = useViewMenuItems({
     isOwner,

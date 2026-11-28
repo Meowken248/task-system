@@ -16,7 +16,7 @@ import { Button, getButtonStyling } from "@plane/propel/button";
 import { PlaneLogo } from "@plane/propel/icons";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import { Tooltip } from "@plane/propel/tooltip";
-import { cn } from "@plane/utils";
+import { cn, resolveBrowserAppPath } from "@plane/utils";
 // assets
 import WorkSpaceNotAvailable from "@/app/assets/workspace/workspace-not-available.png?url";
 // components
@@ -84,7 +84,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
           title: "Truy cập bị từ chối",
           message: "Bạn đã bị xóa khỏi không gian làm việc này.",
         });
-        window.location.href = "/";
+        window.location.href = resolveBrowserAppPath("/");
       }
     };
     window.addEventListener("plane_member_kicked_out", handleKickedOut);

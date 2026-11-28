@@ -13,7 +13,7 @@ import { LinkIcon, CopyIcon, NewTabIcon, EditIcon, ArchiveIcon, TrashIcon } from
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { EIssuesStoreType, TIssue } from "@plane/types";
 import type { TContextMenuItem } from "@plane/ui";
-import { copyUrlToClipboard, generateWorkItemLink } from "@plane/utils";
+import { copyUrlToClipboard, generateWorkItemLink, resolveBrowserAppPath } from "@plane/utils";
 // types
 import { createCopyMenuWithDuplication } from "@/plane-web/components/issues/issue-layouts/quick-action-dropdowns";
 
@@ -135,7 +135,7 @@ export const useIssueActionHandlers = (props: MenuItemFactoryProps) => {
       })
     );
 
-  const handleOpenInNewTab = () => window.open(workItemLink, "_blank");
+  const handleOpenInNewTab = () => window.open(resolveBrowserAppPath(workItemLink), "_blank");
 
   const handleIssueRestore = async () => {
     if (!handleRestore) {

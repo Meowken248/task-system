@@ -14,7 +14,7 @@ import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { TStaticViewTypes } from "@plane/types";
 import type { TContextMenuItem } from "@plane/ui";
 import { CustomMenu } from "@plane/ui";
-import { copyUrlToClipboard, cn } from "@plane/utils";
+import { copyUrlToClipboard, cn, resolveBrowserAppPath } from "@plane/utils";
 // helpers
 type Props = {
   workspaceSlug: string;
@@ -38,7 +38,7 @@ export const DefaultWorkspaceViewQuickActions = observer(function DefaultWorkspa
         message: "View link copied to clipboard.",
       });
     });
-  const handleOpenInNewTab = () => window.open(`/${viewLink}`, "_blank");
+  const handleOpenInNewTab = () => window.open(resolveBrowserAppPath(`/${viewLink}`), "_blank");
 
   const MENU_ITEMS: TContextMenuItem[] = [
     {

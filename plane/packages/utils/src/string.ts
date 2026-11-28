@@ -6,6 +6,7 @@
 
 import sanitizeHtml from "sanitize-html";
 import type { Content, JSONContent } from "@plane/types";
+import { resolveBrowserAppUrl } from "./router";
 
 /**
  * @description Adds space between camelCase words
@@ -70,17 +71,8 @@ export const createSimilarString = (str: string) => {
  * await copyUrlToClipboard("issues/123") // copies "https://example.com/issues/123"
  */
 export const copyUrlToClipboard = async (path: string) => {
-  // get origin or default to empty string if not in browser
   const originUrl = typeof window !== "undefined" ? window.location.origin : "";
-  const routerBase = (typeof process !== "undefined" && (process.env?.VITE_ROUTER_BASENAME || (process.env as any)?.NEXT_PUBLIC_ROUTER_BASENAME)) || "";
-  let formattedPath = path.startsWith("/") ? path : `/${path}`;
-  if (routerBase && routerBase !== "/" && !formattedPath.startsWith(routerBase)) {
-    const cleanBase = routerBase.replace(/\/+$/, "");
-    formattedPath = `${cleanBase}${formattedPath}`;
-  }
-  // create URL object and ensure proper path formatting
-  const url = new URL(formattedPath, originUrl);
-  await copyTextToClipboard(url.toString());
+  await copyTextToClipboard(resolveBrowserAppUrl(path, originUrl));
 };
 
 /**

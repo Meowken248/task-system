@@ -8,7 +8,7 @@ import { observer } from "mobx-react";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { TContextMenuItem } from "@plane/ui";
 import { CustomMenu } from "@plane/ui";
-import { copyUrlToClipboard, cn } from "@plane/utils";
+import { copyUrlToClipboard, cn, resolveBrowserAppPath } from "@plane/utils";
 import { useLayoutMenuItems } from "@/components/common/quick-actions-helper";
 import { Ellipsis } from "lucide-react";
 import { IconButton } from "@plane/propel/icon-button";
@@ -33,7 +33,7 @@ export const LayoutQuickActions = observer(function LayoutQuickActions(props: Pr
       });
     });
 
-  const handleOpenInNewTab = () => window.open(`/${layoutLink}`, "_blank");
+  const handleOpenInNewTab = () => window.open(resolveBrowserAppPath(`/${layoutLink}`), "_blank");
 
   const menuResult = useLayoutMenuItems({
     workspaceSlug,
