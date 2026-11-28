@@ -16,7 +16,7 @@ import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { IUser, IWorkspace, TOnboardingSteps } from "@plane/types";
 // ui
 import { CustomSelect, Input, Spinner } from "@plane/ui";
-import { validateWorkspaceName, validateSlug } from "@plane/utils";
+import { resolveBrowserAppPath, validateWorkspaceName, validateSlug } from "@plane/utils";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserProfile, useUserSettings } from "@/hooks/store/user";
@@ -193,7 +193,9 @@ export const CreateWorkspace = observer(function CreateWorkspace(props: Props) {
                   invalidSlug ? "border-danger-strong" : "border-strong"
                 }`}
               >
-                <span className="text-13 whitespace-nowrap">{window && window.location.host}/</span>
+                <span className="text-13 whitespace-nowrap">
+                  {typeof window !== "undefined" ? `${window.location.host}${resolveBrowserAppPath("/")}` : "/"}
+                </span>
                 <Input
                   id="slug"
                   name="slug"

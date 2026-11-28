@@ -15,7 +15,7 @@ import { EditIcon } from "@plane/propel/icons";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { IWorkspace } from "@plane/types";
 import { CustomSelect, Input } from "@plane/ui";
-import { cn, copyUrlToClipboard, getFileURL, validateWorkspaceName } from "@plane/utils";
+import { cn, copyUrlToClipboard, getFileURL, resolveBrowserAppUrl, validateWorkspaceName } from "@plane/utils";
 // components
 import { WorkspaceImageUploadModal } from "@/components/core/modals/workspace-image-upload-modal";
 import { TimezoneSelect } from "@/components/global/timezone-select";
@@ -148,7 +148,12 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
       <div className={cn("flex w-full flex-col gap-y-7", { "opacity-60": !isAdmin })}>
         <div className="flex items-center gap-5">
           <div className="flex shrink-0 flex-col gap-1">
-            <button type="button" aria-label="Change workspace logo" onClick={() => setIsImageUploadModalOpen(true)} disabled={!isAdmin}>
+            <button
+              type="button"
+              aria-label="Change workspace logo"
+              onClick={() => setIsImageUploadModalOpen(true)}
+              disabled={!isAdmin}
+            >
               {workspaceLogo && workspaceLogo !== "" ? (
                 <div className="relative flex size-14">
                   <img
@@ -166,9 +171,9 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
           </div>
           <div className="flex flex-col gap-1">
             <div className="mb:-my-5 text-h5-semibold leading-6">{watch("name")}</div>
-            <button type="button" onClick={handleCopyUrl} className="text-left text-body-xs-regular tracking-tight">{`${
-              typeof window !== "undefined" && window.location.origin.replace("http://", "").replace("https://", "")
-            }/${currentWorkspace.slug}`}</button>
+            <button type="button" onClick={handleCopyUrl} className="text-left text-body-xs-regular tracking-tight">
+              {resolveBrowserAppUrl(currentWorkspace.slug).replace(/^https?:\/\//, "")}
+            </button>
             {isAdmin && (
               <button
                 type="button"
@@ -252,10 +257,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
                     id="url"
                     name="url"
                     type="url"
-                    value={`${
-                      typeof window !== "undefined" &&
-                      window.location.origin.replace("http://", "").replace("https://", "")
-                    }/${currentWorkspace.slug}`}
+                    value={resolveBrowserAppUrl(currentWorkspace.slug).replace(/^https?:\/\//, "")}
                     onChange={onChange}
                     ref={ref}
                     hasError={Boolean(errors.url)}
